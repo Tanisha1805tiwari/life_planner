@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block content %}<h1>Notifications</h1>
+<form method="post" class="mb-3">{% csrf_token %}<button class="btn btn-pink">Mark all as read</button></form>
+<div class="box"><ul>{% for n in items %}<li class="{% if n.read %}muted{% endif %}">{{ n.title }}<small>{{ n.created|date:"j M, H:i" }}</small></li>{% empty %}<li class="muted">No notifications yet.</li>{% endfor %}</ul></div>{% endblock %}

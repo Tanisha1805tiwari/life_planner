@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block content %}<h1>Important dates</h1><p><a class="btn btn-pink" href="/dates/new/?next=/important/">Add date</a> <a href="/dates/">Manage or delete</a></p>
+<div class="box">{% for x in items %}<div class="d-flex justify-content-between py-1"><a href="/dates/{{ x.id }}/?next=/important/">{{ x.title }}</a><span>{{ x.kind }}, next on {{ x.next_date|date:"j M Y" }}</span></div>{% empty %}<p class="muted">No dates saved.</p>{% endfor %}</div>{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}<h1>{{ x.title }}</h1><p>{{ x.destination }}, {{ x.start_date|date:"j M Y" }} to {{ x.end_date|date:"j M Y" }}. Budget {{ me.currency }}{{ x.budget }}. <a href="/trips/{{ x.id }}/?next={{ request.path }}">Edit trip</a></p>
+<div class="box mb-3"><h2>Bookings</h2>{{ x.bookings|linebreaksbr|default:"No booking details yet." }}</div>
+<div class="row g-3">{% for label,type,items in sections %}<div class="col-lg-6"><div class="box"><h2>{{ label }}</h2>{% for i in items %}{% if i.date %}<small class="muted">{{ i.date|date:"j M" }}</small>{% endif %}{% include "row.html" with x=i kind="tripitems" %}{% endfor %}<a href="/tripitems/new/?trip={{ x.id }}&kind={{ type }}&next={{ request.path }}">Add item</a></div></div>{% endfor %}</div>
+<p class="mt-3"><a href="/tripitems/">Delete checklist or itinerary items</a></p>{% endblock %}

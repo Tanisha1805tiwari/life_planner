@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}<h1>Task board</h1>
+<p><a href="/board/">Kanban</a> | <a href="/board/?view=priority">By priority</a> | <a href="/tasks/new/?next=/board/">Add task</a></p>
+<div class="row g-3">{% for name,tasks in columns %}<div class="col-md-4"><div class="box"><h2>{{ name }}</h2>{% for x in tasks %}<div class="border-bottom py-2"><a href="/tasks/{{ x.id }}/?next=/board/">{{ x.title }}</a>
+<div class="small muted">{{ x.get_priority_display }}, due {{ x.due_date|date:"j M" }} {{ x.category }}</div>
+<form method="post" action="{% url 'move_task' x.id %}" class="d-flex gap-1">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+<button name="to" value="todo" class="btn btn-sm btn-outline-light">To do</button><button name="to" value="doing" class="btn btn-sm btn-outline-light">Doing</button><button name="to" value="done" class="btn btn-sm btn-pink">Done</button></form></div>{% empty %}<p class="muted">No tasks here.</p>{% endfor %}</div></div>{% endfor %}</div>{% endblock %}

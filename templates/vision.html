@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}<h1>Vision board</h1>
+<p><a class="btn btn-pink" href="{% url 'vision_new' %}">Add to board</a></p>
+<p><a href="/vision/">All</a>{% for c in categories %} | <a href="?category={{ c }}">{{ c }}</a>{% endfor %}</p>
+<div class="row g-3 row-cols-1 row-cols-md-3">{% for x in items %}<div class="col"><div class="box">
+{% if x.image %}<img src="{% url 'image' 'vision' x.id %}" alt="{{ x.title }}" class="w-100 rounded mb-2" style="height:200px;object-fit:cover">{% endif %}
+<h2>{{ x.title }}</h2><small class="muted">{{ x.category }}</small>{% if x.quote %}<p class="fst-italic">“{{ x.quote }}”</p>{% endif %}<p>{{ x.description|linebreaksbr }}</p>
+<a href="{% url 'vision_edit' x.id %}">Edit</a>
+<form method="post" action="{% url 'vision_action' x.id %}" class="d-flex gap-1 mt-2">{% csrf_token %}{% if not q %}<button name="do" value="earlier" class="btn btn-sm btn-outline-light">Move earlier</button><button name="do" value="later" class="btn btn-sm btn-outline-light">Move later</button>{% endif %}<button name="do" value="delete" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this item?')">Delete</button></form></div></div>{% empty %}<p class="muted">Your board is empty.</p>{% endfor %}</div>{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block content %}<h1>Finance, {{ d|date:"F Y" }}</h1>
+<form class="d-flex gap-2 mb-3" style="max-width:340px"><input type="month" name="m" value="{{ d|date:'Y-m' }}" class="form-control"><button class="btn btn-outline-light">Show</button></form>
+<p><a class="btn btn-pink" href="/finance/new/?next=/money/">Add income or expense</a> <a class="btn btn-outline-light" href="/budgets/new/?next=/money/">Set budget</a> <a class="btn btn-outline-light" href="/savings/new/?next=/money/">Add savings goal</a> <a class="btn btn-outline-light" href="{% url 'money_report' %}?m={{ d|date:'Y-m' }}">Download report</a></p>
+<p><a href="/categories/">Categories</a> | <a href="/budgets/">All budgets</a> | <a href="/savings/">All savings goals</a> | <a href="/finance/">Search all transactions</a></p>
+<div class="row g-3 row-cols-2 row-cols-lg-4 mb-3">
+<div class="col"><div class="box">Income<div class="num">{{ me.currency }}{{ income }}</div></div></div>
+<div class="col"><div class="box">Expenses<div class="num">{{ me.currency }}{{ expense }}</div></div></div>
+<div class="col"><div class="box">Left this month<div class="num">{{ me.currency }}{{ left }}</div></div></div>
+<div class="col"><div class="box">All-time balance<div class="num">{{ me.currency }}{{ balance }}</div></div></div></div>
+<div class="row g-3 mb-3">
+<div class="col-lg-6"><div class="box"><h2>Income and expenses</h2><canvas id="flow"></canvas></div></div>
+<div class="col-lg-6"><div class="box"><h2>Monthly savings</h2><canvas id="save"></canvas></div></div>
+<div class="col-lg-6"><div class="box"><h2>Spending by category</h2>{% if data.cats %}<canvas id="cats"></canvas>{% else %}<p class="muted">No expenses this month.</p>{% endif %}</div></div>
+<div class="col-lg-6"><div class="box"><h2>Budget used (%)</h2>{% if budgets %}<canvas id="bud"></canvas>{% for x in budgets %}<div class="mt-2"><a href="/budgets/{{ x.b.id }}/?next=/money/">{{ x.name }}</a>: {{ me.currency }}{{ x.used }} of {{ me.currency }}{{ x.b.amount }} ({{ x.pct }}%), {{ me.currency }}{{ x.left }} left</div>{% endfor %}{% else %}<p class="muted">No budget set for this month.</p>{% endif %}</div></div></div>
+<div class="box mb-3"><h2>Savings goals</h2>{% for g in goals %}<a href="/savings/{{ g.id }}/?next=/money/">{{ g.title }}</a> {{ me.currency }}{{ g.saved }} of {{ me.currency }}{{ g.target }} by {{ g.target_date|date:"j M Y" }}<div class="progress mb-2"><div class="progress-bar" style="width:{{ g.percent }}%"></div></div>{% empty %}<p class="muted">No savings goals yet.</p>{% endfor %}</div>
+<div class="box"><h2>Transactions this month</h2><div class="table-responsive"><table class="table"><tr><th>Date</th><th>Title</th><th>Category</th><th class="text-end">Amount</th></tr>
+{% for x in rows %}<tr><td>{{ x.date|date:"j M" }}</td><td><a href="/finance/{{ x.id }}/?next=/money/">{{ x.title }}</a></td><td>{{ x.category.title|default:"" }}</td><td class="text-end">{% if x.kind == "expense" %}−{% else %}+{% endif %}{{ me.currency }}{{ x.amount }}</td></tr>{% empty %}<tr><td colspan="4" class="muted">Nothing recorded.</td></tr>{% endfor %}</table></div></div>
+{{ data|json_script:"data" }}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>const D=JSON.parse(document.getElementById("data").textContent);Chart.defaults.color="#A5A5AE";
+function draw(id,type,labels,datasets){const el=document.getElementById(id);if(el)new Chart(el,{type:type,data:{labels:labels,datasets:datasets}});}
+draw("flow","bar",D.months,[{label:"Income",data:D.income,backgroundColor:"#F4A6C1"},{label:"Expenses",data:D.expense,backgroundColor:"#FF5C99"}]);
+draw("save","line",D.months,[{label:"Savings",data:D.savings,borderColor:"#FF5C99"}]);
+draw("cats","doughnut",D.cats,[{data:D.catv,backgroundColor:["#FF5C99","#F4A6C1","#FFD6E4","#B0527A","#A5A5AE","#7C5CFF"]}]);
+draw("bud","bar",D.bud,[{label:"% used",data:D.budv,backgroundColor:"#F4A6C1"}]);</script>{% endblock %}

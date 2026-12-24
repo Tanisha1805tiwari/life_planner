@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block content %}<h1>Health and wellness</h1>
+<p><a href="/mood/new/?next=/wellness/">Log mood</a> | <a href="/sleep/new/?next=/wellness/">Log sleep</a> | <a href="/fitness/new/?next=/wellness/">Log workout</a> | <a href="/journal/new/?next=/wellness/">Write in journal</a> | <a href="/reading/new/?next=/wellness/">Add book</a> | <a href="/selfcare/new/?next=/wellness/">Add self-care activity</a></p>
+<div class="row g-3 row-cols-2 row-cols-lg-4 mb-3">{% for label,value in stats %}<div class="col"><div class="box">{{ label }}<div class="num">{{ value }}</div></div></div>{% endfor %}</div>
+<div class="row g-3 mb-3">
+<div class="col-lg-4"><div class="box"><h2>Water</h2><form method="post" class="d-flex gap-2">{% csrf_token %}<button name="water" value="-1" class="btn btn-outline-light">−1 glass</button><button name="water" value="1" class="btn btn-pink">+1 glass</button></form></div></div>
+<div class="col-lg-4"><div class="box"><h2>Self-care today</h2>{% for c in care %}<form method="post" action="{% url 'check_care' c.id %}" class="mb-1">{% csrf_token %}<button class="btn btn-link text-light p-0">{% if c.done %}☑{% else %}☐{% endif %} {{ c.title }}</button></form>{% empty %}<a href="/selfcare/new/?next=/wellness/">Add your first activity</a>{% endfor %}</div></div>
+<div class="col-lg-4"><div class="box"><h2>Gratitude today</h2><form method="post">{% csrf_token %}<textarea name="gratitude" class="form-control mb-2" rows="3">{{ plan.gratitude }}</textarea><button class="btn btn-pink">Save</button></form></div></div></div>
+<div class="row g-3 mb-3">
+<div class="col-lg-6"><div class="box"><h2>Mood (1 to 5)</h2><canvas id="mood"></canvas></div></div>
+<div class="col-lg-6"><div class="box"><h2>Sleep hours</h2><canvas id="sleep"></canvas></div></div>
+<div class="col-lg-6"><div class="box"><h2>Workout minutes</h2><canvas id="workout"></canvas></div></div>
+<div class="col-lg-6"><div class="box"><h2>Glasses of water</h2><canvas id="water"></canvas></div></div>
+<div class="col-lg-6"><div class="box"><h2>Currently reading</h2>{% for b in books %}<a href="/reading/{{ b.id }}/?next=/wellness/">{{ b.title }}</a> {{ b.pages_read }}/{{ b.total_pages }} pages<div class="progress mb-2"><div class="progress-bar" style="width:{{ b.percent }}%"></div></div>{% empty %}<p class="muted">No books in progress.</p>{% endfor %}</div></div>
+<div class="col-lg-6"><div class="box"><h2>Gratitude journal</h2>{% for x in thanks %}<p><a href="/day/?d={{ x.date|date:'Y-m-d' }}">{{ x.date|date:"j M Y" }}</a><br>{{ x.gratitude|linebreaksbr }}</p>{% empty %}<p class="muted">Your entries will appear here.</p>{% endfor %}</div></div></div>
+{{ data|json_script:"data" }}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>const D=JSON.parse(document.getElementById("data").textContent);Chart.defaults.color="#A5A5AE";
+for(const [id,type] of [["mood","line"],["sleep","line"],["workout","bar"],["water","bar"]]){
+new Chart(document.getElementById(id),{type:type,data:{labels:D.days,datasets:[{data:D[id],borderColor:"#FF5C99",backgroundColor:"#F4A6C1",spanGaps:true}]},options:{plugins:{legend:{display:false}},scales:{y:id==="mood"?{min:1,max:5}:{beginAtZero:true}}}});}</script>{% endblock %}

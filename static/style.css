@@ -1,0 +1,19 @@
+body{background:#0B0B0D;color:#fff;font-family:"Avenir Next",system-ui,sans-serif}
+h1,h2{font-family:Didot,"Bodoni 72",Georgia,serif}h2{font-size:1.25rem;color:#FFD6E4}
+a{color:#F4A6C1;text-decoration:none}main{padding:24px;max-width:1300px}.with-side{margin-left:220px}
+.side{position:fixed;inset:0 auto 0 0;width:220px;background:#111114;padding:20px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.side a{padding:7px 10px;border-radius:8px;color:#fff}.side a:hover{background:#25232A;color:#FF5C99}
+.box{background:#1C1C22;border-radius:16px;padding:18px;height:100%}.num{font-size:1.8rem;color:#FF5C99}
+.muted{color:#A5A5AE}.btn-pink{background:#FF5C99;color:#0B0B0D}.btn-pink:hover{background:#F4A6C1}
+.progress{background:#25232A;height:8px}.progress-bar{background:#F4A6C1}
+li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0}ul{list-style:none;padding:0}
+@media(max-width:768px){.side{position:static;width:auto;flex-direction:row;flex-wrap:wrap}.with-side{margin:0}}
+
+[data-bs-theme=light] body{background:#fff7fa;color:#1C1C22}
+[data-bs-theme=light] .box{background:#fff;box-shadow:0 2px 14px #f4a6c155}
+[data-bs-theme=light] .side{background:#FFD6E4}[data-bs-theme=light] .side a{color:#1C1C22}
+[data-bs-theme=light] a{color:#B0346A}[data-bs-theme=light] h2{color:#B0346A}[data-bs-theme=light] .muted{color:#66666e}
+[data-bs-theme=light] .text-light,[data-bs-theme=light] .btn-outline-light{color:#1C1C22!important;border-color:#999}
+.side .btn{flex-shrink:0}
+body.closed .side>a,body.closed .side>form,body.closed .side>strong,body.closed .side>button:first-of-type{display:none}
+body.closed .side{width:auto;bottom:auto;background:transparent}body.closed .with-side{margin-left:0;padding-top:64px}

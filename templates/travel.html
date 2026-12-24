@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block content %}<h1>Travel planner</h1><p><a class="btn btn-pink" href="/trips/new/?next=/travel/">Add trip</a> <a href="/trips/">Manage trips</a></p>
+<div class="row g-3 row-cols-1 row-cols-md-3">{% for x in trips %}<div class="col"><div class="box"><h2><a href="{% url 'trip' x.id %}">{{ x.title }}</a></h2><p>{{ x.destination }}<br>{{ x.start_date|date:"j M" }} to {{ x.end_date|date:"j M Y" }}<br>Budget {{ me.currency }}{{ x.budget }}</p></div></div>{% empty %}<p class="muted">No trips yet.</p>{% endfor %}</div>{% endblock %}

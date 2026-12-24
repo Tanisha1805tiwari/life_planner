@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}<h1>Food and meal planner</h1>
+<p><a href="?d={{ prev|date:'Y-m-d' }}">Previous week</a> | <a href="/food/">This week</a> | <a href="?d={{ next|date:'Y-m-d' }}">Next week</a></p>
+<p><a href="/recipes/">Recipes</a> | <a href="/shopping/?q=">Grocery and pantry list</a> | <a href="/meals/">Manage meals</a> | <a href="/shopping/new/?list_name=Pantry">Add pantry item</a></p>
+<div class="table-responsive"><table class="table table-bordered" style="min-width:760px"><tr><th></th>{% for d in days %}<th>{{ d|date:"D j M" }}</th>{% endfor %}</tr>
+{% for slot,cells in rows %}<tr><th>{{ slot }}</th>{% for d,meals in cells %}<td>{% for m in meals %}<div><a href="/meals/{{ m.id }}/?next=/food/">{{ m.title }}</a></div>{% endfor %}<a class="small" href="/meals/new/?date={{ d|date:'Y-m-d' }}&slot={{ slot }}&next=/food/">+ add</a></td>{% endfor %}</tr>{% endfor %}</table></div>{% endblock %}

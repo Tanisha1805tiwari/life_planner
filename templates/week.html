@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}<h1>Week of {{ start|date:"j F Y" }}</h1>
+<p><a href="?d={{ prev|date:'Y-m-d' }}">Previous week</a> | <a href="/week/">This week</a> | <a href="?d={{ next|date:'Y-m-d' }}">Next week</a></p>
+<div class="row g-2 row-cols-1 row-cols-md-4 mb-3">{% for d,items in columns %}<div class="col"><div class="box"><a href="/day/?d={{ d|date:'Y-m-d' }}">{{ d|date:"D j M" }}</a>{% for x in items %}<div class="small">{{ x.title }}{% if x.done %} ✓{% endif %}</div>{% endfor %}</div></div>{% endfor %}</div>
+<div class="box mb-3"><h2>Habits, Monday to Sunday</h2>{% for h,marks in habits %}<div>{% for m in marks %}<span style="color:#FF5C99">{% if m %}●{% else %}○{% endif %}</span> {% endfor %}{{ h.title }}</div>{% empty %}<a href="/habits/new/">Add a habit</a>{% endfor %}</div>
+<div class="box"><h2>Goals, priorities and review</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-pink">Save week</button></form></div>{% endblock %}

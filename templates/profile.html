@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}<div class="box" style="max-width:520px"><h1>Profile and settings</h1>
+{% if me.photo %}<img src="{% url 'image' 'profile' me.id %}" alt="Your photo" width="120" height="120" class="rounded-circle mb-3" style="object-fit:cover">{% endif %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ a.as_p }}{{ p.as_p }}<button class="btn btn-pink">Save</button></form>
+<p class="mt-3"><a href="{% url 'password_change' %}">Change password</a></p></div>{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}<h1>{{ d|date:"l, j F Y" }}</h1>
+<p><a href="?d={{ prev|date:'Y-m-d' }}">Previous day</a> | <a href="/day/">Today</a> | <a href="?d={{ next|date:'Y-m-d' }}">Next day</a></p>
+<div class="row g-3"><div class="col-lg-6"><div class="box"><h2>Schedule</h2><ul>
+{% for x in interviews %}<li>Interview: {{ x.company }}, {{ x.title }}</li>{% endfor %}{% for x in study %}<li>{{ x.kind }}: {{ x.title }} {{ x.time|time:"H:i" }}</li>{% endfor %}{% for x in meals %}<li>{{ x.slot }}: {{ x.title }}</li>{% endfor %}
+{% for e in events %}<li>{{ e.time|time:"H:i" }} {{ e.title }}</li>{% endfor %}
+{% for b in blocks %}<li><a href="/blocks/{{ b.id }}/?next={{ request.get_full_path|urlencode:'' }}">{{ b.start|time:"H:i" }}–{{ b.end|time:"H:i" }} {{ b.title }}</a><small class="muted">{{ b.kind }}</small></li>{% empty %}<li class="muted">No time blocks yet.</li>{% endfor %}</ul>
+<a class="btn btn-sm btn-pink" href="/blocks/new/?date={{ d|date:'Y-m-d' }}&next={{ request.get_full_path|urlencode:'' }}">Add time block</a>
+<h2 class="mt-3">To-do</h2><ul>{% for x in tasks %}<li>{{ x.title }}<form method="post" action="{% url 'toggle_task' x.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm btn-pink">{% if x.done %}Reopen{% else %}Done{% endif %}</button></form></li>{% empty %}<li class="muted">No tasks for this day.</li>{% endfor %}</ul>
+<a href="/tasks/new/?due_date={{ d|date:'Y-m-d' }}&next={{ request.get_full_path|urlencode:'' }}">Add task</a>
+<h2 class="mt-3">Routines</h2><ul>{% for r in routines %}<li><div>{{ r.title }}<div class="small muted">{{ r.steps|linebreaksbr }}</div></div><form method="post" action="{% url 'check_routine' r.id %}?d={{ d|date:'Y-m-d' }}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-sm btn-outline-light">{% if r.done %}✓ Done{% else %}Mark done{% endif %}</button></form></li>{% empty %}<li><a href="/routines/new/">Create a routine</a></li>{% endfor %}</ul></div></div>
+<div class="col-lg-6"><div class="box"><h2>Priorities and reflection</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-pink">Save day</button></form></div></div></div>{% endblock %}

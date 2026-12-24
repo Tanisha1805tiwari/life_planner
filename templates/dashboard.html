@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block content %}
+{% if me.photo %}<img src="{% url 'image' 'profile' me.id %}" alt="" width="64" height="64" class="rounded-circle float-end" style="object-fit:cover">{% endif %}<h1>Hello, {{ user.first_name|default:user.username }}</h1><p class="muted">{{ t|date:"l, j F Y" }}. {{ quote }}</p>
+{% for x in reminders %}<div class="alert alert-info">Reminder: {{ x.title }}</div>{% endfor %}
+{% if due %}<div class="alert alert-warning">{{ due|length }} task(s) due today or overdue.</div>{% endif %}
+<form method="post" action="{% url 'new' 'tasks' %}" class="d-flex gap-2 mb-3">{% csrf_token %}
+<input name="title" class="form-control" placeholder="Quick add a task for today" required>
+<input type="hidden" name="due_date" value="{{ t|date:'Y-m-d' }}"><input type="hidden" name="priority" value="2">
+<input type="hidden" name="next" value="/"><button class="btn btn-pink">Add</button></form>
+<div class="row g-3 row-cols-2 row-cols-lg-4 mb-3">{% for label,value in stats %}<div class="col"><div class="box"><div class="num">{{ value }}</div>{{ label }}</div></div>{% endfor %}</div>
+<div class="row g-3">
+<div class="col-lg-6"><div class="box"><h2>Today’s tasks</h2><ul>{% for x in due %}<li><span>{{ x.title }} <small class="muted">{{ x.due_date|date:"j M" }}</small></span>
+<form method="post" action="{% url 'toggle_task' x.id %}">{% csrf_token %}<button class="btn btn-sm btn-pink">Done</button></form></li>{% empty %}<li class="muted">Nothing due. Add a task above.</li>{% endfor %}</ul></div></div>
+<div class="col-lg-6"><div class="box"><h2>Habits</h2><ul>{% for h in habits %}<li><span><a href="/habit/{{ h.id }}/">{{ h.title }}</a> <small class="muted">{{ h.days }} day streak</small></span>
+<form method="post" action="{% url 'check_habit' h.id %}">{% csrf_token %}<button class="btn btn-sm {% if h.done %}btn-pink{% else %}btn-outline-light{% endif %}">{% if h.done %}✓ Done{% else %}Check in{% endif %}</button></form></li>{% empty %}<li><a href="/habits/new/">Add your first habit</a></li>{% endfor %}</ul></div></div>
+<div class="col-12"><div class="box"><h2>This week</h2><div class="d-flex justify-content-between text-center">{% for d,n in week %}<div>{{ d|date:"D" }}<div class="num">{{ d.day }}</div><small class="muted">{{ n }} items</small></div>{% endfor %}</div></div></div>
+<div class="col-lg-6"><div class="box"><h2>Goal progress</h2>{% for g in goals %}<a href="/goals/{{ g.id }}/">{{ g.title }}</a> <small>{{ g.progress }}%</small><div class="progress mb-2"><div class="progress-bar" style="width:{{ g.progress }}%"></div></div>{% empty %}<a href="/goals/new/">Set a goal for this year</a>{% endfor %}</div></div>
+<div class="col-lg-6"><div class="box"><h2>Habit check-ins, last 7 days</h2><canvas id="chart"></canvas></div></div>
+<div class="col-lg-4"><div class="box"><h2>Upcoming</h2><ul>{% for e in events %}<li>{{ e.title }}<small>{{ e.date|date:"j M" }} {{ e.time|time:"H:i" }}</small></li>{% endfor %}{% for x in deadlines %}<li>{{ x.title }}<small>due {{ x.due_date|date:"j M" }}</small></li>{% endfor %}</ul></div></div>
+<div class="col-lg-4"><div class="box"><h2>Quick notes</h2><ul>{% for n in notes %}<li><a href="/notes/{{ n.id }}/">{{ n.title }}</a></li>{% empty %}<li><a href="/notes/new/">Write a note</a></li>{% endfor %}</ul></div></div>
+<div class="col-lg-4"><div class="box"><h2>Recent achievements</h2><ul>{% for x in wins %}<li>{{ x.title }}</li>{% empty %}<li class="muted">Completed tasks show here.</li>{% endfor %}</ul>
+<p>This month: income {{ me.currency }}{{ income }}, spent {{ me.currency }}{{ expense }}, balance {{ me.currency }}{{ balance }}</p></div></div></div>
+{{ labels|json_script:"labels" }}{{ checks|json_script:"checks" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>const read=id=>JSON.parse(document.getElementById(id).textContent);
+new Chart(document.getElementById("chart"),{type:"bar",data:{labels:read("labels"),datasets:[{label:"Check-ins",data:read("checks"),backgroundColor:"#F4A6C1"}]},options:{scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});</script>
+{% endblock %}

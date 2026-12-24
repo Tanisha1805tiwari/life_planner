@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block content %}<h1>{{ kind|title }}</h1>
+<div class="d-flex gap-2 mb-3"><form class="d-flex gap-2"><input name="q" value="{{ q }}" class="form-control" placeholder="Search by title"><button class="btn btn-outline-light">Search</button></form>
+<a class="btn btn-pink" href="{% url 'new' kind %}">Add new</a></div><div class="box"><ul>
+{% for x in items %}<li><a href="{% url 'edit' kind x.id %}">{{ x.title }}{% if x.done %} ✓{% endif %}</a><div class="d-flex gap-2">
+{% if kind == "study" or kind == "checklist" or kind == "shopping" or kind == "tripitems" or kind == "milestones" or kind == "bucket" %}<form method="post" action="{% url 'check' kind x.id %}">{% csrf_token %}<button class="btn btn-sm btn-pink">{% if x.done %}Undo{% else %}Tick{% endif %}</button></form>{% endif %}
+{% if kind == "shopping" %}<small class="muted">{{ x.list_name }} {{ x.quantity }}</small>{% endif %}
+{% if kind == "goals" %}<a class="btn btn-sm btn-pink" href="{% url 'goal' x.id %}">Open</a>{% endif %}
+{% if kind == "trips" %}<a class="btn btn-sm btn-pink" href="{% url 'trip' x.id %}">Open</a>{% endif %}
+{% if kind == "habits" %}<a class="btn btn-sm btn-pink" href="{% url 'habit' x.id %}">Heatmap</a>{% endif %}
+{% if kind == "projects" %}<a class="btn btn-sm btn-pink" href="{% url 'project' x.id %}">Open</a>{% endif %}
+{% if kind == "tasks" %}<form method="post" action="{% url 'toggle_task' x.id %}">{% csrf_token %}<input type="hidden" name="next" value="/tasks/"><button class="btn btn-sm btn-pink">{% if x.done %}Reopen{% else %}Done{% endif %}</button></form>{% endif %}
+<form method="post" action="{% url 'delete' kind x.id %}" onsubmit="return confirm('Delete this item?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form></div></li>
+{% empty %}<li class="muted">Nothing here yet.</li>{% endfor %}</ul></div>{% endblock %}

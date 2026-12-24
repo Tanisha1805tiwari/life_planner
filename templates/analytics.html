@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}<h1>Year in Review {{ y }}</h1>
+<p><a href="?y={{ prev }}">Previous year</a> | <a href="?y={{ next }}">Next year</a> | <a class="btn btn-pink btn-sm" href="{% url 'pdf' %}?y={{ y }}">Download PDF</a></p>
+<div class="row g-3 row-cols-2 row-cols-lg-4 mb-3">{% for label,value in stats %}<div class="col"><div class="box">{{ label }}<div class="num">{% if label == "Savings this year" %}{{ me.currency }}{% endif %}{{ value }}</div></div></div>{% endfor %}</div>
+<div class="row g-3"><div class="col-lg-6"><div class="box"><h2>Tasks completed each month</h2><canvas id="tasks"></canvas></div></div>
+<div class="col-lg-6"><div class="box"><h2>Habit consistency, all time (%)</h2><canvas id="habits"></canvas></div></div>
+<div class="col-12"><div class="box"><h2>Accomplishments</h2>{% for w in wins %}<p>{{ w }}</p>{% empty %}<p class="muted">Completed goals, finished books and achievements appear here.</p>{% endfor %}</div></div></div>
+{{ data|json_script:"data" }}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>const D=JSON.parse(document.getElementById("data").textContent);
+for(const [id,l,d] of [["tasks",D.months,D.tasks],["habits",D.habits,D.rates]]){new Chart(document.getElementById(id),{type:"bar",data:{labels:l,datasets:[{data:d,backgroundColor:"#FF5C99"}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});}</script>{% endblock %}

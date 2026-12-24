@@ -1,0 +1,17 @@
+databases:
+  - name: lifeplanner-db
+    plan: free
+services:
+  - type: web
+    name: lifeplanner
+    runtime: python
+    plan: free
+    buildCommand: bash build.sh
+    startCommand: gunicorn config.wsgi
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lifeplanner-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}<h1>{{ p.title }}</h1><p>{{ p.description|linebreaksbr }}</p>
+<p>Deadline {{ p.deadline|date:"j M Y" }}. {{ p.progress }}% complete.</p><div class="progress mb-3"><div class="progress-bar" style="width:{{ p.progress }}%"></div></div>
+<a class="btn btn-pink mb-3" href="/tasks/new/?project={{ p.id }}&next={{ request.path|urlencode:'' }}">Add task or milestone</a>
+{% for x in tasks %}<div class="box mb-2"><div class="d-flex justify-content-between"><a href="/tasks/{{ x.id }}/?next={{ request.path|urlencode:'' }}">{{ x.title }}</a>
+<form method="post" action="{% url 'toggle_task' x.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-sm btn-pink">{% if x.done %}Reopen{% else %}Done{% endif %}</button></form></div>
+{% for s in x.subtask_set.all %}<form method="post" action="{% url 'toggle_subtask' s.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-link text-light">{% if s.done %}☑{% else %}☐{% endif %} {{ s.title }}</button></form>{% endfor %}
+<form class="d-flex gap-2" method="post" action="{% url 'add_subtask' x.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><input name="title" class="form-control form-control-sm" placeholder="New subtask" required><button class="btn btn-sm btn-outline-light">Add subtask</button></form></div>{% empty %}<p class="muted">No tasks in this project yet.</p>{% endfor %}{% endblock %}
